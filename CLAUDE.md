@@ -58,6 +58,7 @@ Im TCF-Setup gibt es keine gemeinsamen Zugänge zu bezahlten Datendiensten. **De
 |---|---|---|
 | Texte verstehen, sortieren, zusammenfassen oder Entwürfe schreiben soll | **KI über one.intelligence** (siehe oben) | Normalfall für alles mit KI |
 | eine Tabelle braucht | **Data Tables** in n8n | eigenes Kürzel im Namen |
+| eine Tabelle braucht, die auch Menschen im Browser lesen und bearbeiten | **NocoDB des Bootcamps** (https://nocodb.tcf.buildbar.de), Baustein `n8n-nodes-base.nocoDb`, Zugang `nocoDbApiToken` | Team-Login und Token im Zugangsbereich, Kürzel im Tabellennamen |
 | eine App mit Login, Datei-Upload oder eigener Datenbank braucht | **Supabase des Bootcamps** | Schlüssel im Zugangsbereich, keine sensiblen Daten |
 | eine Seite oder ein Formular für Menschen braucht | **n8n-Formular** oder eine kleine **App** (lokal, öffentlich über `deploy.tcf.buildbar.de`) | |
 | **offene Daten** abruft (Wetter, Feiertage, Statistik, OpenStreetMap) | nichts nötig, HTTP-Request-Node | |
