@@ -29,7 +29,7 @@ Ablauf: **Tag 1** einrichten, Vorhaben klären (Skills `idee-klaeren` und `grill
 - **Frontend zeigen = DU startest es:** Will die Person ihre App ansehen, übernimm das selbst: falls nötig `npm install`, dann `npm run dev` **im Hintergrund** starten und die URL **`http://localhost:3000`** nennen bzw. die Vorschau öffnen. Die Person tippt keine Befehle. Läuft der Server schon, nenn einfach die URL.
 - **Event-Infos (Agenda, Zeiten, Ort, Ansprechpersonen, Vorhaben):** Lies **https://tcf.buildbar.de/claude.md** per WebFetch (reines Markdown, aktuell, ohne Zugangsdaten) und antworte daraus. Weitere Seiten: Event-Seite https://tcf.buildbar.de, Vorhaben https://tcf.buildbar.de/vorhaben, Grundlagen https://tcf.buildbar.de/grundlagen, Anleitung Desktop https://tcf.buildbar.de/starten/desktop.
 - **Bausteine von one.intelligence** (one.meta, one.data, one.intelligence Chat Model) kennt n8n-mcp nicht. Typen, Zugänge und Parameter stehen im Abschnitt „Bausteine von one.intelligence in n8n“ von [tcf.buildbar.de/claude.md](https://tcf.buildbar.de/claude.md). Lies ihn per WebFetch, bevor du einen dieser Bausteine einbaust.
-- **Zugangsdaten** für die Supabase des Bootcamps und das **Bootcamp-Passwort** (für das Veröffentlichen) stehen nur im Zugangsbereich **https://tcf.buildbar.de/#zugang**. Den öffnet die Person selbst im Browser. Den n8n-API-Schlüssel legt sie in ihrem eigenen n8n-Konto an.
+- **Zugangsdaten** für Supabase, NocoDB und pixx.io des Bootcamps und das **Bootcamp-Passwort** (für das Veröffentlichen) stehen nur im Zugangsbereich **https://tcf.buildbar.de/#zugang**. Den öffnet die Person selbst im Browser. Den n8n-API-Schlüssel legt sie in ihrem eigenen n8n-Konto an.
 - **Vorrang:** Beschreibt ein Skill einen anderen Hosting-Weg oder einen fremden Account, gelten im Bootcamp die Abläufe in dieser Datei.
 
 ## n8n-Zugang
@@ -61,6 +61,11 @@ Im TCF-Setup gibt es keine gemeinsamen Zugänge zu bezahlten Datendiensten. **De
 | eine Tabelle braucht, die auch Menschen im Browser lesen und bearbeiten | **NocoDB des Bootcamps** (https://nocodb.tcf.buildbar.de), Baustein `n8n-nodes-base.nocoDb`, Zugang `nocoDbApiToken` | Team-Login und Token im Zugangsbereich, Kürzel im Tabellennamen |
 | eine App mit Login, Datei-Upload oder eigener Datenbank braucht | **Supabase des Bootcamps** | Schlüssel im Zugangsbereich, keine sensiblen Daten |
 | eine Seite oder ein Formular für Menschen braucht | **n8n-Formular** oder eine kleine **App** (lokal, öffentlich über `deploy.tcf.buildbar.de`) | |
+| **Daten der TCF** aus one.data lesen will (POIs, Veranstaltungen) | **one.meta** in n8n, Zugang mit Experience `visitfrankfurt` | Typen und Parameter im Feed, jede Ausführung kostet einen oi.call |
+| in one.data Datensätze anlegen, Felder ändern oder den KI-Wizard starten will | **one.data** in n8n, Zugang über den eigenen Login bei id.destination.one | erst als Vorschlagsliste, schreiben nur nach Zustimmung der Redaktion |
+| Bilder aus der Mediendatenbank braucht | **pixx.io** per HTTP Request, Zugang „Header Auth“ mit dem Schlüssel aus dem Zugangsbereich | Endpunkte unter https://docs.pixx.io |
+| Bilder beschreiben soll (Alt-Texte) | **KI über one.intelligence** mit einer Nachricht vom Typ „Image (Binary)“ | Modell mit Bildeingabe, siehe Feed |
+| in **Microsoft 365** arbeiten soll (Outlook, Teams-Kanal, SharePoint) | Zugänge in n8n nach Freigabe der IT | Skill `m365-google-freigaben`, bis dahin Beispieldaten |
 | **offene Daten** abruft (Wetter, Feiertage, Statistik, OpenStreetMap) | nichts nötig, HTTP-Request-Node | |
 | Infos von **einfachen Websites** braucht | HTTP Request liest die Seite, die KI zieht die Angaben heraus | Nutzungsbedingungen der Seite beachten |
 | **Mails verschicken** soll | Mail-Zugang des Hauses (Outlook) nach Freigabe der IT | siehe [Mailversand](#mailversand) |
@@ -209,6 +214,7 @@ Mails gehen nur über einen **eigenen Mail-Zugang der Person**, etwa das Postfac
 ## Datenbank
 Meistens braucht es keine externe Datenbank:
 - **n8n Data Tables** (Standard, in eurer n8n eingebaut, per MCP `n8n_manage_datatable`): für Daten, die zu einem Workflow gehören. Mit eigenem Kürzel im Namen. Der Speicher gilt für die ganze n8n, deshalb keine großen Datenmengen und keine Dateien hinein.
+- **NocoDB des Bootcamps** (https://nocodb.tcf.buildbar.de): Tabellen, die auch Menschen im Browser lesen und bearbeiten, etwa eine Vorschlagsliste für die Redaktion. Team-Login und API-Token im Zugangsbereich, in n8n der Baustein `n8n-nodes-base.nocoDb` mit einem Zugang vom Typ `nocoDbApiToken` (Host und Token).
 - **TCF-Supabase:** Postgres mit Login und Datei-Uploads. Project-URL, `anon`-Key und `service_role`-Key stehen im Zugangsbereich https://tcf.buildbar.de/#zugang. Der **`service_role`-Key nur serverseitig** als Credential in n8n, **nie** im Frontend, in `env` für den Deploy oder im Repository. Das Frontend nutzt höchstens den `anon`-Key, und nur mit Row Level Security auf den Tabellen. Alle Teilnehmenden nutzen dieselben Keys: eigene Tabellen mit **eigenem Präfix**, keine sensiblen oder personenbezogenen Daten.
 
 Details: `docs/datenbank.md`.
