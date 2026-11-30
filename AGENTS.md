@@ -28,7 +28,7 @@ Diese Datei richtet sich an Coding-Agents, die **AGENTS.md** lesen (OpenAI **Cod
      "environment": { "N8N_API_URL": "https://n8n.oi.destination.one", "N8N_API_KEY": "DEIN_KEY", "MCP_MODE": "stdio" } } } }
    ```
 
-   Die Vorlagen enthalten zusätzlich `DISABLED_TOOLS` und `DISABLED_TOOL_OPERATIONS`. Stehen lassen: Sie sperren Löschen und Umbauen über den Agent, weil es dein echtes n8n-Konto ist.
+   Die Vorlagen enthalten zusätzlich `DISABLED_TOOLS` und `DISABLED_TOOL_OPERATIONS`. Stehen lassen: Sie sperren das Löschen über den Agent, weil es dein echtes n8n-Konto ist. Zugänge sperren sie nicht einzeln: Der Agent löscht nie einen Zugang, das machst du im n8n-Editor.
 
 3. **Verbindung testen:** Agent bitten, `n8n_health_check` aufzurufen. Das muss OK liefern.
 4. ⚠️ **Keys niemals committen.** Die echten Konfigurationen (`.codex/config.toml`, `opencode.json`, `.mcp.json`) stehen in `.gitignore`.

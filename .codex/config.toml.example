@@ -6,8 +6,8 @@
 # N8N_MCP_ACCESS_TOKEN (optional): Ohne ihn lassen sich Workflows OHNE Webhook (also alle mit
 # Zeitplan) nicht vom Agent starten. Nur falls eure n8n unter Einstellungen „Instance-level MCP“
 # anbietet, dort einen Token erzeugen. Sonst die Zeile löschen.
-# DISABLED_TOOLS / DISABLED_TOOL_OPERATIONS: stehen lassen. Sie sperren Löschen und Umbauen über
-# den Agent, weil es dein echtes n8n-Konto ist.
+# DISABLED_TOOLS / DISABLED_TOOL_OPERATIONS: stehen lassen. Sie sperren das Löschen über den Agent,
+# weil es dein echtes n8n-Konto ist. Zugänge sperren sie nicht: Lösch nie einen Zugang über den Agent.
 # ⚠️ Die echte Datei NICHT committen (enthält deinen API-Key), sie steht in .gitignore.
 
 [mcp_servers.n8n-mcp]
@@ -21,5 +21,5 @@ N8N_MCP_ACCESS_TOKEN = "DEIN_MCP_ACCESS_TOKEN"
 MCP_MODE = "stdio"
 LOG_LEVEL = "error"
 DISABLE_CONSOLE_OUTPUT = "true"
-DISABLED_TOOLS = "n8n_delete_workflow,n8n_update_full_workflow,n8n_manage_credentials,n8n_audit_instance,n8n_manage_agents,n8n_evaluations"
-DISABLED_TOOL_OPERATIONS = "n8n_manage_folders:delete,move,rename;n8n_workflow_versions:delete,prune;n8n_executions:delete;n8n_manage_datatable:deletetable,deleterows,deletecolumn,renamecolumn,updatetable"
+DISABLED_TOOLS = "n8n_delete_workflow"
+DISABLED_TOOL_OPERATIONS = "n8n_manage_credentials:delete;n8n_manage_agents:delete;n8n_manage_folders:delete;n8n_workflow_versions:delete,prune;n8n_executions:delete;n8n_manage_datatable:deletetable,deleterows,deletecolumn"

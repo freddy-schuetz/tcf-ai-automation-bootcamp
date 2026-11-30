@@ -58,7 +58,7 @@ Claude prüft die Voraussetzungen, lädt die Vorlage herunter, richtet sie ein u
    - **Adresse:** steht schon in `.mcp.json` (`N8N_API_URL` = `https://n8n.oi.destination.one`). Nur ändern, wenn die n8n der Person eine andere Adresse hat.
    - **API-Schlüssel:** legt die Person in n8n an (Einstellungen, „n8n API“, „Create API Key“), mit **langer Laufzeit**, damit das Projekt auch nach dem Bootcamp verbunden bleibt.
    - **`N8N_MCP_ACCESS_TOKEN` (optional):** Ohne ihn kann Claude Workflows **ohne** Webhook (also alle mit Zeitplan) nicht selbst starten, die Person startet sie dann im n8n-Editor. Bietet eure n8n unter Einstellungen den Punkt „Instance-level MCP“, erzeugt die Person dort einen Token. Sonst die Zeile aus `.mcp.json` löschen.
-   - **`DISABLED_TOOLS` und `DISABLED_TOOL_OPERATIONS` stehen lassen.** Sie sperren Löschen und Umbauen über Claude, weil es ein echtes Konto ist.
+   - **`DISABLED_TOOLS` und `DISABLED_TOOL_OPERATIONS` stehen lassen.** Sie sperren das Löschen über Claude, weil es ein echtes Konto ist. Alles andere darf Claude, auch Zugänge anlegen.
    - URL mit `https://` und **ohne** Schrägstrich am Ende. Den Key darf die Person dir in den Chat schreiben. Er bleibt nur in der lokalen `.mcp.json`: **nie ausgeben, nie in andere Dateien schreiben, nie committen.**
 5. **(Optional) Frontend-Abhängigkeiten**, falls eine Oberfläche gewünscht ist: im Ordner `frontend-starter` `npm install`.
 6. **Neustart:** Bitte die Person, die App neu zu starten (bzw. das Projekt neu zu öffnen), damit der n8n-MCP-Server und die Skills geladen werden. Hat sie in einen Unterordner geklont, öffnet sie jetzt diesen Ordner.
@@ -76,7 +76,7 @@ Claude prüft die Voraussetzungen, lädt die Vorlage herunter, richtet sie ein u
 
 **Optional, der MCP-Token:** `N8N_MCP_ACCESS_TOKEN` in derselben `.mcp.json` schaltet frei, dass Claude Workflows **ohne Webhook** starten kann, also alle zeitgesteuerten. Ohne ihn startest du solche Workflows im n8n-Editor selbst.
 
-**KI in n8n:** läuft über one.intelligence. Den Zugang vom Typ „one.intelligence“ legst du einmal selbst in deinem n8n-Konto an, den Schlüssel dafür gibt es in one.intelligence unter Einstellungen, Konto, API-Schlüssel. Er gehört nie ins Repository.
+**KI in n8n:** läuft über one.intelligence. Den Schlüssel dafür erzeugst du in one.intelligence unter Einstellungen, Konto, API-Schlüssel und gibst ihn Claude im Chat. Claude legt damit den Zugang vom Typ „one.intelligence“ in deinem n8n-Konto an. Er gehört nie ins Repository.
 
 ---
 
