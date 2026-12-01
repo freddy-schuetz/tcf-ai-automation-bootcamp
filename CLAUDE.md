@@ -75,7 +75,7 @@ Im TCF-Setup gibt es keine gemeinsamen Zugänge zu bezahlten Datendiensten. **De
 | in **Microsoft 365** arbeiten soll (Outlook, Teams-Kanal, SharePoint) | Zugänge in n8n nach Freigabe der IT | Skill `m365-google-freigaben`, bis dahin Beispieldaten |
 | **offene Daten** abruft (Wetter, Feiertage, Statistik, OpenStreetMap) | nichts nötig, HTTP-Request-Node | |
 | Infos von **einfachen Websites** braucht | HTTP Request liest die Seite, die KI zieht die Angaben heraus | Nutzungsbedingungen der Seite beachten |
-| **Mails verschicken** soll | Mail-Zugang des Hauses (Outlook) nach Freigabe der IT | siehe [Mailversand](#mailversand) |
+| **Mails verschicken** soll | **Brevo** zum Testen: Zugang „Brevo (gemeinsam)“ im gemeinsamen Projekt oder ein eigener mit Schlüssel und Absender aus dem Zugangsbereich; Dauerbetrieb über das Postfach des Hauses | siehe [Mailversand](#mailversand), Empfängerfeld `recipients` |
 
 **Nicht dabei** sind Dienste, die je Abfrage abrechnen: Google-Einträge von Betrieben, Seiten mit Bot-Schutz oder viel JavaScript, Sprache zu Text, eine große Wissensbasis mit Vektorsuche. Braucht ein Vorhaben so etwas, im Steckbrief festhalten, welcher Dienst, wer das Konto anlegt und bezahlt und wie oft der Ablauf für wie viele Einträge läuft. Bis das geklärt ist, mit Beispieldaten bauen.
 
@@ -196,9 +196,25 @@ Laufzeit — und vor Publikum ist das der schlechteste Zeitpunkt.
 
 ### Mailversand
 
-Mails gehen nur über einen **eigenen Mail-Zugang der Person**, etwa das Postfach des Hauses (Outlook), und nur an die Person selbst oder ihr Team, mit deren Einverständnis. Für Outlook braucht es in Microsoft-365-Organisationen meist eine **Freigabe der IT** (Skill `m365-google-freigaben`). Einen gemeinsamen Mailversand gibt es im Bootcamp nicht. Die Empfänger stehen fest im Workflow (Set-Node), nie aus einer Eingabe einer Oberfläche.
+**Mailversand funktioniert.** Für Mails aus n8n gibt es im Bootcamp **Brevo** (Konto von Friedemann). Im gemeinsamen Projekt liegt der Zugang **„Brevo (gemeinsam)“** (ID `EaDhQ3JVvtR36sdo`, Typ `sendInBlueApi`). Workflows im persönlichen Projekt der Person sehen ihn nicht: Dann legst du dort einen eigenen Zugang vom Typ `sendInBlueApi` an (Feld `apiKey`). Schlüssel und Absender kopiert die Person aus dem Zugangsbereich auf tcf.buildbar.de in den Chat.
 
-**Ohne Mail-Zugang geht es auch:** Ergebnis in eine Data Table schreiben oder den Webhook die fertige Liste zurückgeben lassen und im Frontend anzeigen. Für Berichte, die jemand prüfen soll, bevor sie rausgehen, eignet sich ein Outlook-**Entwurf** (`resource: "draft"`), sobald die Freigabe da ist.
+Node **`n8n-nodes-base.sendInBlue`** (im Editor „Brevo“), `typeVersion: 1.1`, `resource: "email"`, `operation: "send"`:
+
+```
+sender       Absender aus dem Zugangsbereich (in Brevo bestätigt, andere Adressen lehnt Brevo ab)
+recipients   empfaenger@example.com, mehrere mit Komma
+subject      {{ $json.betreff }}
+sendHTML     false, oder true und dann htmlContent statt textContent
+textContent  {{ $json.text }}
+```
+
+⚠️ Das Empfängerfeld heißt in typeVersion 1.1 **`recipients`**. n8n-mcp kennt daneben das alte `receipients` aus typeVersion 1; damit lehnt die n8n in one.intelligence das Aktivieren ab („Missing or invalid required parameters: recipients“).
+
+**Kontingent:** 300 Mails am Tag, das Konto teilen sich das Bootcamp und andere Projekte. Deshalb nur an die Person selbst oder ihr Team, mit deren Einverständnis, keine Schleifen über Adresslisten und keine Auslöser im Minutentakt. Die Empfänger stehen fest im Workflow (Set-Node), nie aus einer Eingabe einer Oberfläche: Oberflächen sind öffentlich.
+
+**Für den Dauerbetrieb** nach dem Bootcamp einen eigenen Mail-Zugang des Hauses nehmen: das Postfach (Outlook, nach Freigabe der IT, Skill `m365-google-freigaben`) oder ein eigenes Brevo-Konto der TCF. Der Bootcamp-Zugang läuft über Friedemanns Konto und ist zum Testen da.
+
+**Ohne Versand geht es auch:** Ergebnis in eine Data Table schreiben oder den Webhook die fertige Liste zurückgeben lassen und im Frontend anzeigen. Für Berichte, die jemand prüfen soll, bevor sie rausgehen, eignet sich ein Outlook-**Entwurf** (`resource: "draft"`), sobald die Freigabe da ist.
 
 ## Best Practices
 
