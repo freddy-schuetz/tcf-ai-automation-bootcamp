@@ -37,7 +37,8 @@ Ablauf: **Tag 1** einrichten, Vorhaben klären (Skills `idee-klaeren` und `grill
 - **Eigenes Kürzel:** Workflows, Data Tables, Webhook- und Formularpfade beginnen mit dem Kürzel der Person (z. B. Workflow `mk_anfragen-sortieren`, Pfad `mk-anfragen`). Webhook-Pfade gelten für die ganze n8n-Instanz, auch für andere Häuser in one.intelligence. Ein Pfad darf nur einmal aktiv sein, sonst lässt sich der Workflow nicht aktivieren. In Skills und Beispiel-Workflows steht dafür `kuerzel`, `<kürzel>` oder `DEIN-KUERZEL` (Beispiel `mk`): Dort überall das Kürzel der Person einsetzen.
 - **Importe und Vorlagen** bekommen dasselbe Kürzel: Beispiele aus `examples/workflows/` und Vorlagen aus `n8n_deploy_template` (Parameter `name`) sofort umbenennen (z. B. `mk: hello-webhook`) und Webhook- und Formularpfade ändern (z. B. `mk-hello`), bevor du aktivierst.
 - **Gesperrt ist nur Löschen:** Workflows, Zugänge, Ordner, Versionen, Ausführungen, Agents sowie Tabellen, Zeilen und Spalten von Data Tables löschst du nie. Das meiste sperrt n8n-mcp über die `.mcp.json` (`DISABLED_TOOLS`, `DISABLED_TOOL_OPERATIONS`), Zugänge löschen fängt der Hook `.claude/hooks/loeschen-sperren.js` ab. Will die Person etwas löschen, sagst du ihr, wo sie es im n8n-Editor selbst löscht. Alles andere darfst du: Workflows anlegen, ändern und komplett ersetzen, Zugänge anlegen und in Nodes eintragen, Ordner und Data Tables anlegen, umbenennen und verschieben, Testläufe und Evaluations starten, ohne vorher nach den oi.calls zu fragen.
-- **Sperren abgleichen:** Weichen `DISABLED_TOOLS` oder `DISABLED_TOOL_OPERATIONS` in `.mcp.json` von `.mcp.json.example` ab, übernimm die Werte aus dem Beispiel (Adresse und Schlüssel bleiben) und bitte die Person, die App neu zu starten. Die Sperren nie entfernen.
+- **Sperren abgleichen:** Weichen `DISABLED_TOOLS` oder `DISABLED_TOOL_OPERATIONS` in `.mcp.json` von `.mcp.json.example` ab, übernimm die Werte aus dem Beispiel (Adresse und Schlüssel bleiben). n8n-mcp liest sie nur beim Start: Bitte die Person, die App ganz zu beenden, neu zu starten und **denselben Chat** in der Seitenleiste wieder zu öffnen, keinen neuen. Danach prüfst du, ob `n8n_manage_credentials` da ist. Die Sperren nie entfernen.
+- **Neue Version der Vorlage mitten in der Arbeit:** Nach `git pull` liest du `CLAUDE.md` mit dem Lese-Werkzeug neu ein, denn sie wird sonst nur beim Start geladen. Der neue Text gilt ab sofort, auch wo er dem alten widerspricht. Skills und `.claude/settings.json` übernimmt Claude Code von selbst. Der bisherige Plan und der Stand der Umsetzung bleiben, du arbeitest dort weiter, wo ihr wart.
 - **Zugänge (Credentials) legst du selbst an** (`n8n_manage_credentials`, vorher `getSchema` für die Felder). Der Name beginnt mit dem Kürzel der Person, z. B. `mk: pixx.io`.
   - **Schlüssel:** Die Person kopiert ihn aus dem Zugangsbereich oder aus dem jeweiligen System und fügt ihn in den Chat ein. Du trägst ihn direkt in den Zugang ein, gibst ihn nie wieder aus und schreibst ihn in keine Datei, keinen Code und kein Repository.
   - **Eigene Webhooks absichern:** Zugang vom Typ „Header Auth“ mit einem selbst erzeugten, langen Zufallswert anlegen. Braucht eine Oberfläche den Wert, kommt er in ihre `.env.local`, nicht in den Chat.
@@ -59,7 +60,7 @@ KI-Schritte laufen über **one.intelligence**, mit dem eigenen Zugang der Person
 
 ## Was im Setup dabei ist (beim Planen mitdenken)
 
-Im TCF-Setup gibt es keine gemeinsamen Zugänge zu bezahlten Datendiensten. **Denk mit, was eure n8n und das Bootcamp-Setup mitbringen, und schlag es vor, wenn das Vorhaben es braucht.**
+Im TCF-Setup gibt es gemeinsame Zugänge zu drei Diensten aus Friedemanns Konten: **Brevo** (Mails), **DataForSEO** (Google-Einträge) und **Apify** (Websites ohne Schnittstelle). **Denk mit, was eure n8n und das Bootcamp-Setup mitbringen, und schlag es vor, wenn das Vorhaben es braucht.**
 
 | Wenn das Vorhaben … | dann | Achtung |
 |---|---|---|
@@ -75,9 +76,11 @@ Im TCF-Setup gibt es keine gemeinsamen Zugänge zu bezahlten Datendiensten. **De
 | in **Microsoft 365** arbeiten soll (Outlook, Teams-Kanal, SharePoint) | Zugänge in n8n nach Freigabe der IT | Skill `m365-google-freigaben`, bis dahin Beispieldaten |
 | **offene Daten** abruft (Wetter, Feiertage, Statistik, OpenStreetMap) | nichts nötig, HTTP-Request-Node | |
 | Infos von **einfachen Websites** braucht | HTTP Request liest die Seite, die KI zieht die Angaben heraus | Nutzungsbedingungen der Seite beachten |
+| Angaben zu **bekannten Betrieben aus Google** braucht (Öffnungszeiten, Adresse, Telefon, Bewertungen) | **DataForSEO** per HTTP Request, Zugang „DataForSEO (gemeinsam)“ oder ein eigener vom Typ Basic Auth | kostet je Abfrage Geld, siehe [Google-Daten](#google-daten-dataforseo) |
+| Daten von **Websites ohne Schnittstelle** braucht (TripAdvisor, Booking.com, Seiten mit Bot-Schutz oder viel JavaScript) oder **Betriebe nach Kategorie und Ort sucht** (Google Maps) | **Apify** per HTTP Request, Zugang „Apify (gemeinsam)“ oder ein eigener vom Typ Header Auth | kostet je Lauf Geld, kleines Monatsbudget, siehe [Apify](#websites-ohne-schnittstelle-apify) |
 | **Mails verschicken** soll | **Brevo** zum Testen: Zugang „Brevo (gemeinsam)“ im gemeinsamen Projekt oder ein eigener mit Schlüssel und Absender aus dem Zugangsbereich; Dauerbetrieb über das Postfach des Hauses | siehe [Mailversand](#mailversand), Empfängerfeld `recipients` |
 
-**Nicht dabei** sind Dienste, die je Abfrage abrechnen: Google-Einträge von Betrieben, Seiten mit Bot-Schutz oder viel JavaScript, Sprache zu Text, eine große Wissensbasis mit Vektorsuche. Braucht ein Vorhaben so etwas, im Steckbrief festhalten, welcher Dienst, wer das Konto anlegt und bezahlt und wie oft der Ablauf für wie viele Einträge läuft. Bis das geklärt ist, mit Beispieldaten bauen.
+**Nicht dabei** sind Sprache zu Text und eine große Wissensbasis mit Vektorsuche. Braucht ein Vorhaben so etwas, im Steckbrief festhalten, welcher Dienst, wer das Konto anlegt und bezahlt und wie oft der Ablauf für wie viele Einträge läuft. Bis das geklärt ist, mit Beispieldaten bauen.
 
 ## Freigaben früh prüfen (Microsoft 365 und Google)
 Viele Vorhaben scheitern nicht an n8n, sondern an fehlenden Freigaben. Kläre das deshalb **am Tag 1 im Steckbrief, bevor gebaut wird**, mit dem Skill `m365-google-freigaben`. Fehlt der Skill, nutze die Fakten in diesem Abschnitt.
@@ -193,6 +196,58 @@ Diese fünf kosten sonst je eine halbe Stunde Suche (alle am 19.09.2026 gemessen
 **Und für Logik, die man prüfen kann:** erst ausserhalb von n8n testen, dann
 einbauen. n8n speichert kaputten Code stillschweigend, der Fehler kommt zur
 Laufzeit — und vor Publikum ist das der schlechteste Zeitpunkt.
+
+### Google-Daten (DataForSEO)
+
+- Im gemeinsamen Projekt liegt der Zugang **„DataForSEO (gemeinsam)“** (Typ `httpBasicAuth`, die ID steht im Zugangsbereich). Workflows im persönlichen Projekt der Person sehen ihn nicht: Dann legst du dort einen eigenen Zugang vom Typ *Basic Auth* an (Benutzer = Login, Passwort = Passwort; beides kopiert die Person aus dem Zugangsbereich in den Chat). Damit lassen sich **Google-Einträge** abfragen: Öffnungszeiten, Adresse, Telefon, Bewertungen, Kategorien.
+- Verwendung: **HTTP Request**-Node auf `https://api.dataforseo.com/v3/business_data/google/my_business_info/live`, Methode POST, Authentifizierung *Generic Credential Type* → *Basic Auth*. Der Body ist eine Liste mit einer Aufgabe, so am 01.12.2026 getestet:
+  ```json
+  [{ "keyword": "Städel Museum Frankfurt am Main", "language_code": "de", "location_name": "Germany" }]
+  ```
+  Das Ergebnis steht unter `tasks[0].result[0].items[0]` (`title`, `address`, `rating.value`, `work_time`).
+- **Ort in den Suchbegriff.** Ohne Ort im `keyword` trifft der Dienst bei gleichnamigen Betrieben leicht den falschen und meldet keinen Fehler. Name und Adresse des Treffers mit dem gesuchten Betrieb vergleichen.
+- ⚠⚠ **Jede Abfrage kostet echtes Geld**, rund **0,005 USD je Betrieb**, aus einem Guthaben von Friedemann, das sich alle teilen. Deshalb:
+  - **Zuerst mit genau einem Betrieb testen**, nicht mit einer Liste.
+  - Vor einem Lauf über viele Betriebe überschlagen: 100 Betriebe täglich sind rund 15 USD im Monat, stündlich rund 360.
+  - Keine Schleife über eine ganze Tabelle bauen, ohne die Zeilenzahl vorher zu begrenzen.
+- Der Dienst **liest nur**. Ein Google-Eintrag lässt sich darüber nicht ändern.
+- Login und Passwort gehören **nie** in Workflow-Parameter, Code-Nodes, eine Oberfläche oder das Repository. Immer den Zugang nehmen.
+
+### Websites ohne Schnittstelle (Apify)
+
+- Im gemeinsamen Projekt liegt der Zugang **„Apify (gemeinsam)“** (Typ `httpHeaderAuth`, die ID steht im Zugangsbereich). Für Workflows im persönlichen Projekt legst du einen eigenen Zugang vom Typ *Header Auth* an: Name `Authorization`, Wert `Bearer ` (mit Leerzeichen) und dahinter der Schlüssel aus dem Zugangsbereich. Apify betreibt fertige Scraper, dort **Actors** genannt, für Seiten ohne Datenschnittstelle: Google-Maps-Suchen, TripAdvisor, Booking.com oder beliebige Websites als Text.
+- Verwendung: **HTTP Request**-Node, Methode POST, Authentifizierung *Generic Credential Type* → *Header Auth*. Adresse:
+  `https://api.apify.com/v2/actors/<ACTOR>/run-sync-get-dataset-items?maxTotalChargeUsd=0.5&timeout=180`
+  Die Eingabe des Actors geht als JSON in den Body (*Send Body* → *Specify Body: Using JSON*). Die Ergebnisse kommen direkt als Liste zurück.
+- Actors, die im Tourismus meist passen. In der Adresse steht der Name mit Tilde. Die ersten zwei sind am 21.09.2026 mit genau dieser Anleitung getestet, die anderen zwei laut Apify Store:
+
+  | Zweck | Actor | Menge begrenzen mit |
+  |---|---|---|
+  | Orte aus Google Maps (Adresse, Öffnungszeiten, Bewertung) | `compass~crawler-google-places` | `maxCrawledPlacesPerSearch` (leer heißt: alle Orte) |
+  | Beliebige Website als Text | `apify~website-content-crawler` | `maxCrawlPages` und `maxCrawlDepth`; dazu Pflichtfeld `proxyConfiguration` |
+  | TripAdvisor (Hotels, Restaurants, Attraktionen) | `maxcopell~tripadvisor` | `maxItemsPerQuery` |
+  | Booking.com (Unterkünfte, Preise) | `voyager~booking-scraper` | `maxItems` im Body; Preise nur mit `checkIn`, `checkOut`, `adults` und `rooms` |
+
+  **Google Maps über Apify oder DataForSEO?** Einzelne, bekannte Betriebe nachschlagen: DataForSEO. Apify nur, um nach Kategorie und Ort zu suchen, also Betriebe zu finden, die man noch nicht kennt.
+
+  Beispiel-Body für Google Maps:
+  ```json
+  { "searchStringsArray": ["Museum"], "locationQuery": "Frankfurt am Main, Germany",
+    "maxCrawledPlacesPerSearch": 1, "language": "de" }
+  ```
+  Beispiel-Body für eine Website: `{ "startUrls": [{ "url": "https://…" }], "maxCrawlPages": 1, "maxCrawlDepth": 0, "proxyConfiguration": { "useApifyProxy": true } }`
+- Für andere Seiten im Apify Store nach dem Namen suchen. Immer die **volle Kennung mit Benutzername** nehmen, unter ähnlichen Namen gibt es Nachbauten. Vor dem ersten Lauf im Input-Schema nachsehen, **wie das Mengenfeld heißt**, und prüfen, dass der Actor **keine monatliche Miete** (*rental*) verlangt.
+- ⚠⚠ **Jeder Lauf kostet echtes Geld** aus einem kleinen Monatsbudget, das sich das Bootcamp mit anderen Projekten von Friedemann teilt. Ist es aufgebraucht, antwortet Apify für alle mit Fehler **402**. Ein Testlauf mit einem Ergebnis kostet um einen Cent, teuer wird es über die Menge. Deshalb:
+  - **Die Menge im Body begrenzen**, mit dem Feld aus der Tabelle. Ohne Grenze holt der Google-Maps-Actor alle Orte und der Website-Crawler bis zu 9.999.999 Seiten.
+  - **`maxItems` in der Adresse bremst nicht.** Es deckelt nur die Abrechnung bei einem Teil der Actors, bei den vier oben nicht. Im Body ist `maxItems` nur beim Booking-Actor das Mengenfeld.
+  - **`maxTotalChargeUsd` in der Adresse** deckelt die Kosten eines Laufs. Manche Actors verlangen einen Mindestwert, der Google-Maps-Actor **0.5**; darunter kommt Fehler 400. Mit 0.5 anfangen.
+  - **Zuerst mit 1 bis 3 Ergebnissen testen**, nicht mit einer Liste.
+  - Keine Schleife und keinen Zeitplan bauen, ohne vorher Anzahl und Kosten zu überschlagen.
+- **Zeit:** Der Aufruf wartet höchstens 5 Minuten. Danach kommt Fehler **408**, und der Lauf arbeitet im Hintergrund weiter. `timeout=180` in der Adresse beendet ihn vorher.
+- Die Option *Timeout* im HTTP-Node **weglassen oder auf mindestens 200000 ms stellen**. Fügt man sie hinzu, steht sie zunächst auf **10000 ms**: Dann bricht n8n nach 10 Sekunden ab, der Lauf bei Apify arbeitet aber weiter und kostet. In dem Fall nicht einfach neu starten.
+- ⚠️ **Erfolg heißt nicht, dass die Seite stimmt.** Apify meldet auch dann Erfolg, wenn die abgerufene Seite nur „Seite nicht gefunden“ enthält. Den Text des ersten Ergebnisses ansehen, bevor weitergebaut wird.
+- **Personenbezogene Daten:** Bewertungen enthalten Namen von Gästen. Nur auswerten, was gebraucht wird, und keine Namen dauerhaft speichern.
+- Der Schlüssel gehört **nie** in Workflow-Parameter, Code-Nodes, eine Oberfläche oder das Repository. Immer den Zugang nehmen.
 
 ### Mailversand
 
