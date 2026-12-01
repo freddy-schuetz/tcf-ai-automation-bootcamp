@@ -43,7 +43,7 @@ Ablauf: **Tag 1** einrichten, Vorhaben klären (Skills `idee-klaeren` und `grill
   - **Schlüssel:** Die Person kopiert ihn aus dem Zugangsbereich oder aus dem jeweiligen System und fügt ihn in den Chat ein. Du trägst ihn direkt in den Zugang ein, gibst ihn nie wieder aus und schreibst ihn in keine Datei, keinen Code und kein Repository.
   - **Eigene Webhooks absichern:** Zugang vom Typ „Header Auth“ mit einem selbst erzeugten, langen Zufallswert anlegen. Braucht eine Oberfläche den Wert, kommt er in ihre `.env.local`, nicht in den Chat.
   - **Vorhandene Zugänge eintragen:** im Node `credentials: {"<typ>": {"id": "…", "name": "…"}}` setzen. Die ID steht in Workflows, die den Zugang schon nutzen (`n8n_get_workflow`), oder die Person öffnet den Zugang in n8n und kopiert die Adresse aus der Browserzeile (`…/credentials/<ID>`). Auflisten (`list`) lehnt die n8n in one.intelligence voraussichtlich ab (403), dann nicht wiederholen.
-  - **Projekt:** Zugänge, die du anlegst, landen im persönlichen Projekt der Person, Workflows ohne `projectId` ebenfalls. Lege Workflows mit eigenen Zugängen deshalb ohne `projectId` an. Meldet ein Testlauf, dass der Node keinen Zugriff auf den Zugang hat, liegt der Zugang in einem anderen Projekt.
+  - **Projekt „Frankfurt Tourismus“:** Workflows legst du immer im Projekt „Frankfurt Tourismus“ „Frankfurt Tourismus“ an, mit `projectId` in `n8n_create_workflow`. Die ID steht im Zugangsbereich unter „n8n in one.intelligence“, die Person kopiert sie dir einmal in den Chat. Im Projekt liegen die Zugänge, die es schon gibt: one.meta, NocoDB, Brevo, DataForSEO, Apify und die KI-Zugänge der Personen. Nimm sie, bevor du einen neuen anlegst. Ohne `projectId` landet ein Workflow im persönlichen Bereich und sieht diese Zugänge nicht. Einen neuen Zugang legt `n8n_manage_credentials` immer im persönlichen Bereich an. Damit ein Workflow im Projekt ihn nutzen kann, bittest du die Person, ihn im n8n-Editor ins Projekt zu verschieben (Credentials, beim Zugang das Menü „…“, „Move“). Meldet ein Testlauf, dass der Node keinen Zugriff auf den Zugang hat, liegen Workflow und Zugang in verschiedenen Bereichen.
   - **Anmeldung im Browser** (Microsoft 365, Google, one.data über id.destination.one): Den Zugang legst du an, verbinden muss ihn die Person im n8n-Editor mit „Connect“.
   - **Zugänge der anderen Person** darfst du in eigene Workflows eintragen. Ändern nur, wenn die Person am Rechner ausdrücklich zustimmt.
 - **Verbindung ändern:** URL und Key stehen in `.mcp.json`. Meldet die n8n, dass der Schlüssel ungültig oder abgelaufen ist (401), legt die Person in n8n einen neuen an (Einstellungen, „n8n API“, lange Laufzeit) und schreibt ihn dir in den Chat; du trägst ihn in `.mcp.json` ein, danach startet sie die App neu. Den Key nie ausgeben, nie in andere Dateien schreiben, nie committen.
@@ -78,7 +78,7 @@ Im TCF-Setup gibt es gemeinsame Zugänge zu drei Diensten aus Friedemanns Konten
 | Infos von **einfachen Websites** braucht | HTTP Request liest die Seite, die KI zieht die Angaben heraus | Nutzungsbedingungen der Seite beachten |
 | Angaben zu **bekannten Betrieben aus Google** braucht (Öffnungszeiten, Adresse, Telefon, Bewertungen) | **DataForSEO** per HTTP Request, Zugang „DataForSEO (gemeinsam)“ oder ein eigener vom Typ Basic Auth | kostet je Abfrage Geld, siehe [Google-Daten](#google-daten-dataforseo) |
 | Daten von **Websites ohne Schnittstelle** braucht (TripAdvisor, Booking.com, Seiten mit Bot-Schutz oder viel JavaScript) oder **Betriebe nach Kategorie und Ort sucht** (Google Maps) | **Apify** per HTTP Request, Zugang „Apify (gemeinsam)“ oder ein eigener vom Typ Header Auth | kostet je Lauf Geld, kleines Monatsbudget, siehe [Apify](#websites-ohne-schnittstelle-apify) |
-| **Mails verschicken** soll | **Brevo** zum Testen: Zugang „Brevo (gemeinsam)“ im gemeinsamen Projekt oder ein eigener mit Schlüssel und Absender aus dem Zugangsbereich; Dauerbetrieb über das Postfach des Hauses | siehe [Mailversand](#mailversand), Empfängerfeld `recipients` |
+| **Mails verschicken** soll | **Brevo** zum Testen: Zugang „Brevo (gemeinsam)“ im Projekt „Frankfurt Tourismus“ oder ein eigener mit Schlüssel und Absender aus dem Zugangsbereich; Dauerbetrieb über das Postfach des Hauses | siehe [Mailversand](#mailversand), Empfängerfeld `recipients` |
 
 **Nicht dabei** sind Sprache zu Text und eine große Wissensbasis mit Vektorsuche. Braucht ein Vorhaben so etwas, im Steckbrief festhalten, welcher Dienst, wer das Konto anlegt und bezahlt und wie oft der Ablauf für wie viele Einträge läuft. Bis das geklärt ist, mit Beispieldaten bauen.
 
@@ -199,7 +199,7 @@ Laufzeit — und vor Publikum ist das der schlechteste Zeitpunkt.
 
 ### Google-Daten (DataForSEO)
 
-- Im gemeinsamen Projekt liegt der Zugang **„DataForSEO (gemeinsam)“** (Typ `httpBasicAuth`, die ID steht im Zugangsbereich). Workflows im persönlichen Projekt der Person sehen ihn nicht: Dann legst du dort einen eigenen Zugang vom Typ *Basic Auth* an (Benutzer = Login, Passwort = Passwort; beides kopiert die Person aus dem Zugangsbereich in den Chat). Damit lassen sich **Google-Einträge** abfragen: Öffnungszeiten, Adresse, Telefon, Bewertungen, Kategorien.
+- Im Projekt „Frankfurt Tourismus“ liegt der Zugang **„DataForSEO (gemeinsam)“** (Typ `httpBasicAuth`, die ID steht im Zugangsbereich). Nimm ihn für Workflows im Projekt. Nur für einen Workflow außerhalb des Projekts legst du einen eigenen Zugang vom Typ *Basic Auth* an (Benutzer = Login, Passwort = Passwort; beides kopiert die Person aus dem Zugangsbereich in den Chat). Damit lassen sich **Google-Einträge** abfragen: Öffnungszeiten, Adresse, Telefon, Bewertungen, Kategorien.
 - Verwendung: **HTTP Request**-Node auf `https://api.dataforseo.com/v3/business_data/google/my_business_info/live`, Methode POST, Authentifizierung *Generic Credential Type* → *Basic Auth*. Der Body ist eine Liste mit einer Aufgabe, so am 01.12.2026 getestet:
   ```json
   [{ "keyword": "Städel Museum Frankfurt am Main", "language_code": "de", "location_name": "Germany" }]
@@ -215,7 +215,7 @@ Laufzeit — und vor Publikum ist das der schlechteste Zeitpunkt.
 
 ### Websites ohne Schnittstelle (Apify)
 
-- Im gemeinsamen Projekt liegt der Zugang **„Apify (gemeinsam)“** (Typ `httpHeaderAuth`, die ID steht im Zugangsbereich). Für Workflows im persönlichen Projekt legst du einen eigenen Zugang vom Typ *Header Auth* an: Name `Authorization`, Wert `Bearer ` (mit Leerzeichen) und dahinter der Schlüssel aus dem Zugangsbereich. Apify betreibt fertige Scraper, dort **Actors** genannt, für Seiten ohne Datenschnittstelle: Google-Maps-Suchen, TripAdvisor, Booking.com oder beliebige Websites als Text.
+- Im Projekt „Frankfurt Tourismus“ liegt der Zugang **„Apify (gemeinsam)“** (Typ `httpHeaderAuth`, die ID steht im Zugangsbereich). Nimm ihn für Workflows im Projekt. Nur für einen Workflow außerhalb des Projekts legst du einen eigenen Zugang vom Typ *Header Auth* an: Name `Authorization`, Wert `Bearer ` (mit Leerzeichen) und dahinter der Schlüssel aus dem Zugangsbereich. Apify betreibt fertige Scraper, dort **Actors** genannt, für Seiten ohne Datenschnittstelle: Google-Maps-Suchen, TripAdvisor, Booking.com oder beliebige Websites als Text.
 - Verwendung: **HTTP Request**-Node, Methode POST, Authentifizierung *Generic Credential Type* → *Header Auth*. Adresse:
   `https://api.apify.com/v2/actors/<ACTOR>/run-sync-get-dataset-items?maxTotalChargeUsd=0.5&timeout=180`
   Die Eingabe des Actors geht als JSON in den Body (*Send Body* → *Specify Body: Using JSON*). Die Ergebnisse kommen direkt als Liste zurück.
@@ -251,7 +251,7 @@ Laufzeit — und vor Publikum ist das der schlechteste Zeitpunkt.
 
 ### Mailversand
 
-**Mailversand funktioniert.** Für Mails aus n8n gibt es im Bootcamp **Brevo** (Konto von Friedemann). Im gemeinsamen Projekt liegt der Zugang **„Brevo (gemeinsam)“** (Typ `sendInBlueApi`, die ID steht im Zugangsbereich). Workflows im persönlichen Projekt der Person sehen ihn nicht: Dann legst du dort einen eigenen Zugang vom Typ `sendInBlueApi` an (Feld `apiKey`). Schlüssel und Absender kopiert die Person aus dem Zugangsbereich auf tcf.buildbar.de in den Chat.
+**Mailversand funktioniert.** Für Mails aus n8n gibt es im Bootcamp **Brevo** (Konto von Friedemann). Im Projekt „Frankfurt Tourismus“ liegt der Zugang **„Brevo (gemeinsam)“** (Typ `sendInBlueApi`, die ID steht im Zugangsbereich). Nimm ihn für Workflows im Projekt. Nur für einen Workflow außerhalb des Projekts legst du einen eigenen Zugang vom Typ `sendInBlueApi` an (Feld `apiKey`). Den Absender kopiert die Person aus dem Zugangsbereich auf tcf.buildbar.de in den Chat, bei einem eigenen Zugang auch den Schlüssel.
 
 Node **`n8n-nodes-base.sendInBlue`** (im Editor „Brevo“), `typeVersion: 1.1`, `resource: "email"`, `operation: "send"`:
 
