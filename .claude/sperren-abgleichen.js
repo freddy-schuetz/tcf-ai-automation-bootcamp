@@ -15,7 +15,7 @@ function lies(datei) {
     process.exit(1);
   }
   try {
-    return JSON.parse(fs.readFileSync(datei, "utf8").replace(/^﻿/, ""));
+    return JSON.parse(fs.readFileSync(datei, "utf8").replace(/^\uFEFF/, ""));
   } catch (e) {
     console.error("Kein gültiges JSON: " + datei + " (" + e.message + ")");
     process.exit(1);
