@@ -300,9 +300,9 @@ Meistens braucht es keine externe Datenbank:
 Details: `docs/datenbank.md`.
 
 ## App öffentlich veröffentlichen (EU-Adresse, ohne Hosting-Account)
-Lokal zeigst du die App auf `http://localhost:3000`. Will die Person eine **öffentliche Adresse** („stell mein Frontend online“, „veröffentliche meine App“), gehst **du** so vor. Die Person tippt keine Befehle.
+Lokal zeigst du die App auf `http://localhost:3000`. Will die Person eine **öffentliche Adresse** („stell mein Frontend online“, „veröffentliche meine App“), gehst **du** so vor. Die Person tippt keine Befehle. **Alle Befehle in diesem Abschnitt führst du selbst aus, auch die mit dem Bootcamp-Passwort.** Schreib kein Skript, das die Person im Terminal starten soll, und lass sie nichts selbst eintippen. Fragt die App vor einem Befehl um Erlaubnis, bestätigt die Person per Klick.
 
-**Voraussetzungen:** GitHub-CLI angemeldet (`gh auth status`, sonst `gh auth login` mit Browser-Login durch die Person). Das Projekt liegt im **eigenen privaten Repository** (siehe [Dein Repository zum Mitnehmen](#dein-repository-zum-mitnehmen-ergebnis-regel)). `npm run build` im Frontend-Ordner ist grün. Das **Bootcamp-Passwort** (dasselbe wie für den Zugangsbereich https://tcf.buildbar.de/#zugang) schreibt dir die Person in den Chat. Schreib es nie in eine Datei.
+**Voraussetzungen:** GitHub-CLI angemeldet (`gh auth status`, sonst `gh auth login` mit Browser-Login durch die Person). Das Projekt liegt im **eigenen privaten Repository** (siehe [Dein Repository zum Mitnehmen](#dein-repository-zum-mitnehmen-ergebnis-regel)). `npm run build` im Frontend-Ordner ist grün. Das **Bootcamp-Passwort** (dasselbe wie für den Zugangsbereich https://tcf.buildbar.de/#zugang) schreibt dir die Person in den Chat, und du setzt es direkt in die Befehle ein. Es ist ein gemeinsames Passwort aller Teilnehmenden: Im Chat und im Befehl darf es stehen, in einer Datei, im Code oder im Repository nie.
 
 1. Aktuellen Stand committen und pushen: `git push`. Vorher mit `git remote get-url origin` prüfen, dass `origin` auf das eigene private Repository zeigt und nicht auf die Vorlage `freddy-schuetz/tcf-ai-automation-bootcamp`. Zeigt es noch auf die Vorlage, zuerst das eigene Repository anlegen (siehe [Dein Repository zum Mitnehmen](#dein-repository-zum-mitnehmen-ergebnis-regel), Schritt 6).
 2. Deploy vorbereiten:
